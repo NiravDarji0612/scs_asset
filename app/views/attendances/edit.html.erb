@@ -1,0 +1,14 @@
+<% content_for :title, "Edit attendance" %>
+<%= render "shared/page_header", title: "Edit attendance", subtitle: "#{@attendance.user.full_name} · #{@attendance.work_date.strftime('%b %-d')}" %>
+<%= form_with model: @attendance, class: "card card-body space-y-4 max-w-xl" do |f| %>
+  <div class="grid grid-cols-2 gap-3">
+    <div class="form-row"><label class="label">Check in</label><%= f.datetime_local_field :checked_in_at, value: @attendance.checked_in_at&.strftime("%Y-%m-%dT%H:%M"), class: "input" %></div>
+    <div class="form-row"><label class="label">Check out</label><%= f.datetime_local_field :checked_out_at, value: @attendance.checked_out_at&.strftime("%Y-%m-%dT%H:%M"), class: "input" %></div>
+  </div>
+  <div class="form-row"><label class="label">Status</label><%= f.select :status, Attendance.statuses.keys.map { |s| [s.humanize, s] }, {}, class: "select" %></div>
+  <div class="form-row"><label class="label">Notes</label><%= f.text_area :notes, rows: 3, class: "textarea" %></div>
+  <div class="flex items-center justify-end gap-2 pt-2 border-t border-surface-200">
+    <%= link_to "Cancel", attendances_path, class: "btn-ghost" %>
+    <%= f.submit "Save", class: "btn-primary" %>
+  </div>
+<% end %>

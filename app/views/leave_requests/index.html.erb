@@ -1,0 +1,46 @@
+<% content_for :title, "Leave requests" %>
+<%= render "shared/page_header",
+    title: "Leave requests",
+    subtitle: "Submit and track time off",
+    actions: capture { concat link_to("Request leave", new_leave_request_path, class: "btn-primary") } %>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+  <% current_user.leave_balances.includes(:leave_type).each do |b| %>
+    <div class="card card-body">
+      <div class="text-xs text-surface-500 uppercase tracking-wide"><%= b.leave_type.name %></div>
+      <div class="flex items-baseline gap-1 mt-2">
+        <span class="text-2xl font-semibold text-surface-900"><%= b.balance_days.to_i %></span>
+        <span class="text-xs text-surface-500">days remaining</span>
+      </div>
+      <div class="text-xs text-surface-500 mt-1"><%= b.leave_type.paid? ? "Paid" : "Unpaid" %></div>
+    </div>
+  <% end %>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="section-title">Recent requests</h3></div>
+  <table class="data-table">
+    <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <% @leave_requests.each do |lr| %>
+        <tr>
+          <td class="text-sm font-medium"><%= lr.leave_type.name %></td>
+          <td class="text-sm"><%= lr.start_date.strftime("%b %-d") %></td>
+          <td class="text-sm"><%= lr.end_date.strftime("%b %-d") %></td>
+          <td class="text-sm"><%= lr.days %></td>
+          <td class="text-sm text-surface-600 truncate max-w-xs"><%= lr.reason %></td>
+          <td><span class="<%= leave_status_color(lr.status) %>"><%= lr.status.humanize %></span></td>
+          <td class="text-right">
+            <% if policy(lr).approve? && lr.status_pending? %>
+              <%= render "shared/approve_reject", approve_url: approve_leave_request_path(lr), reject_url: reject_leave_request_path(lr), size: :sm, confirm_reject: "Reject this leave request?" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @leave_requests.empty? %>
+        <tr><td colspan="7" class="text-center py-10 text-surface-500">No leave requests yet.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<div class="mt-6"><%= pagy_tailwind_nav(@pagy) %></div>

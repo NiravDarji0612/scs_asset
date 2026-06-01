@@ -1,0 +1,99 @@
+<% content_for :title, @project.name %>
+
+<%= render "shared/page_header",
+    title: @project.name,
+    subtitle: "#{@project.tasks.count} tasks · #{@project.members.count} members",
+    actions: capture {
+      concat link_to("Board", board_project_path(@project), class: "btn-secondary")
+      concat link_to("Burndown", burndown_project_path(@project), class: "btn-secondary")
+      concat link_to("New task", new_project_task_path(@project), class: "btn-primary")
+    } %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2">
+    <div class="card-header">
+      <h3 class="section-title">Tasks</h3>
+      <span class="badge-gray"><%= @tasks.size %></span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Title</th><th>Status</th><th>Priority</th><th>Assignee</th><th>Due</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @tasks.each do |task| %>
+            <tr>
+              <td>
+                <%= link_to task.title, task_path(task), class: "text-surface-900 font-medium hover:text-brand-700" %>
+                <% if task.overdue? %><span class="badge-red ml-1">overdue</span><% end %>
+              </td>
+              <td><span class="<%= task_status_color(task.status) %>"><%= task.status.humanize %></span></td>
+              <td>
+                <span class="inline-flex items-center gap-1.5 text-xs text-surface-600">
+                  <span class="badge-dot <%= priority_dot(task.priority) %>"></span><%= task.priority.humanize %>
+                </span>
+              </td>
+              <td>
+                <% if task.assignee %>
+                  <div class="flex items-center gap-2">
+                    <div class="avatar-sm <%= avatar_color(task.assignee.full_name) %>"><%= task.assignee.initials %></div>
+                    <span class="text-sm text-surface-700"><%= task.assignee.full_name %></span>
+                  </div>
+                <% else %><span class="text-xs text-surface-400">Unassigned</span><% end %>
+              </td>
+              <td class="text-sm text-surface-600"><%= task.due_date&.strftime("%b %-d") || "—" %></td>
+            </tr>
+          <% end %>
+          <% if @tasks.empty? %>
+            <tr><td colspan="5" class="text-center py-10 text-surface-500">No tasks yet.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div class="card card-body">
+      <h3 class="section-title mb-3">Details</h3>
+      <dl class="space-y-3 text-sm">
+        <div class="flex justify-between"><dt class="text-surface-500">Code</dt><dd class="font-mono text-surface-700"><%= @project.code.presence || "—" %></dd></div>
+        <div class="flex justify-between"><dt class="text-surface-500">Status</dt><dd><span class="badge-gray"><%= @project.status.humanize %></span></dd></div>
+        <div class="flex justify-between"><dt class="text-surface-500">Owner</dt><dd class="text-surface-900"><%= @project.owner&.full_name || "—" %></dd></div>
+        <div class="flex justify-between"><dt class="text-surface-500">Start</dt><dd class="text-surface-900"><%= @project.start_date || "—" %></dd></div>
+        <div class="flex justify-between"><dt class="text-surface-500">End</dt><dd class="text-surface-900"><%= @project.end_date || "—" %></dd></div>
+        <div class="flex justify-between"><dt class="text-surface-500">Progress</dt><dd class="text-surface-900"><%= @project.completion_pct %>%</dd></div>
+      </dl>
+      <% if policy(@project).update? %>
+        <div class="mt-4 flex gap-2">
+          <%= link_to "Edit", edit_project_path(@project), class: "btn-secondary btn-sm flex-1" %>
+          <% if policy(@project).destroy? %>
+            <%= button_to "Delete", project_path(@project), method: :delete, data: { turbo_confirm: "Delete project?" }, class: "btn-danger btn-sm" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="section-title">Team</h3>
+        <span class="badge-gray"><%= @project.members.count %></span>
+      </div>
+      <ul class="divide-y divide-surface-200/70">
+        <% @project.members.each do |m| %>
+          <li class="px-5 py-3 flex items-center gap-3">
+            <div class="avatar-md <%= avatar_color(m.full_name) %>"><%= m.initials %></div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium text-surface-900 truncate"><%= m.full_name %></div>
+              <div class="text-xs text-surface-500 truncate"><%= m.job_title.presence || m.role.titleize %></div>
+            </div>
+          </li>
+        <% end %>
+        <% if @project.members.empty? %>
+          <li class="px-5 py-8 text-center text-sm text-surface-500">No members yet.</li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</div>

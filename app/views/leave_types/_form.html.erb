@@ -1,0 +1,9 @@
+<%= form_with model: leave_type, class: "card card-body space-y-4 max-w-md" do |f| %>
+  <div class="form-row"><%= f.label :name, class: "label" %><%= f.text_field :name, class: "input", required: true %></div>
+  <div class="form-row"><%= f.label :default_balance_days, "Default days", class: "label" %><%= f.number_field :default_balance_days, class: "input" %></div>
+  <label class="inline-flex items-center gap-2 text-sm"><%= f.check_box :paid, class: "rounded text-brand-600" %> Paid</label>
+  <div class="flex justify-end gap-2 pt-2 border-t border-surface-200">
+    <%= link_to "Cancel", leave_types_path, class: "btn-ghost" %>
+    <%= f.submit "Save", class: "btn-primary" %>
+  </div>
+<% end %>

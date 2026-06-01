@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <title><%= page_title(content_for(:title)) %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="preconnect" href="https://rsms.me/">
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <%= stylesheet_link_tag "tailwind", data: { turbo_track: "reload" } %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="h-full font-sans bg-surface-50">
+    <div class="min-h-screen flex">
+      <div class="flex-1 flex flex-col items-center justify-center px-6 py-12">
+        <div class="w-full max-w-sm">
+          <div class="flex items-center gap-2 mb-8">
+            <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold">S</div>
+            <span class="font-semibold text-surface-900 text-lg">SCS Workspace</span>
+          </div>
+          <%= render "shared/flash" %>
+          <%= yield %>
+        </div>
+      </div>
+      <div class="hidden lg:flex flex-1 bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 30%, white 0, transparent 40%), radial-gradient(circle at 80% 70%, white 0, transparent 40%);"></div>
+        <div class="relative max-w-md text-white px-12">
+          <h2 class="text-3xl font-semibold tracking-tight mb-4">Run your people ops like a SaaS product.</h2>
+          <p class="text-brand-100 leading-relaxed">Attendance, leave, projects, and tasks — all in one calm, fast, modern workspace built for teams that move quickly.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

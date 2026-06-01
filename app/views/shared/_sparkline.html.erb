@@ -1,0 +1,25 @@
+<%
+  values = (local_assigns[:values] || []).map(&:to_f)
+  width  = local_assigns[:width]  || 600
+  height = local_assigns[:height] || 200
+  max    = values.max.to_f
+  max    = 1 if max <= 0
+  step   = values.length > 1 ? (width.to_f / (values.length - 1)) : 0
+  points = values.each_with_index.map { |v, i| "#{(i * step).round(2)},#{(height - (v / max * (height - 20)) - 8).round(2)}" }
+  path   = "M #{points.join(' L ')}"
+  area   = "#{path} L #{(values.length - 1) * step},#{height} L 0,#{height} Z"
+%>
+<svg viewBox="0 0 <%= width %> <%= height %>" class="w-full" preserveAspectRatio="none" style="height: <%= height %>px">
+  <defs>
+    <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#6366f1" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="<%= area %>" fill="url(#sparkGrad)"/>
+  <path d="<%= path %>" fill="none" stroke="#6366f1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <% points.each_with_index do |p, i| %>
+    <% x, y = p.split(",") %>
+    <circle cx="<%= x %>" cy="<%= y %>" r="2.5" fill="#6366f1"/>
+  <% end %>
+</svg>

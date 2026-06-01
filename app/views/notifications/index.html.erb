@@ -1,0 +1,27 @@
+<% content_for :title, "Notifications" %>
+<%= render "shared/page_header",
+    title: "Notifications",
+    subtitle: "#{@unread_notifications_count.to_i} unread",
+    actions: capture { concat button_to("Mark all read", mark_all_read_notifications_path, class: "btn-secondary btn-sm") } %>
+
+<div class="card">
+  <ul class="divide-y divide-surface-200/70">
+    <% @notifications.each do |n| %>
+      <li class="px-5 py-4 flex items-start gap-3 <%= 'bg-brand-50/30' unless n.read? %>">
+        <div class="mt-1 h-2 w-2 rounded-full <%= n.read? ? 'bg-surface-300' : 'bg-brand-500' %>"></div>
+        <div class="flex-1 min-w-0">
+          <%= link_to notification_path(n), class: "block" do %>
+            <div class="text-sm font-medium text-surface-900"><%= n.title %></div>
+            <div class="text-xs text-surface-500 mt-0.5"><%= n.body.presence %></div>
+            <div class="text-[11px] text-surface-400 mt-1"><%= time_ago_in_words(n.created_at) %> ago</div>
+          <% end %>
+        </div>
+        <%= button_to "✕", notification_path(n), method: :delete, class: "btn-icon", form: { data: { turbo_confirm: "Delete?" } } %>
+      </li>
+    <% end %>
+    <% if @notifications.empty? %>
+      <li class="px-5 py-12 text-center text-surface-500">You're all caught up 🎉</li>
+    <% end %>
+  </ul>
+</div>
+<div class="mt-6"><%= pagy_tailwind_nav(@pagy) %></div>

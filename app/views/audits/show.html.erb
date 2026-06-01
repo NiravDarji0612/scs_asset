@@ -1,0 +1,9 @@
+<%= render "shared/page_header", title: "Audit detail" %>
+<div class="bg-white border rounded-xl p-5">
+  <p><strong>Event:</strong> <%= @version.event %></p>
+  <p><strong>Item:</strong> <%= @version.item_type %> #<%= @version.item_id %></p>
+  <p><strong>User:</strong> <%= User.find_by(id: @version.whodunnit)&.full_name || @version.whodunnit %></p>
+  <p><strong>At:</strong> <%= @version.created_at %></p>
+  <h3 class="font-semibold mt-4">Changes</h3>
+  <pre class="bg-gray-50 p-3 rounded text-xs overflow-auto"><%= @version.object_changes %></pre>
+</div>

@@ -1,0 +1,9 @@
+<% content_for :title, "Time entry" %>
+<%= render "shared/page_header", title: "Time entry · #{@timesheet.work_date}" %>
+<div class="card card-body max-w-xl space-y-3 text-sm">
+  <div class="flex justify-between"><span class="text-surface-500">Employee</span><span><%= @timesheet.user.full_name %></span></div>
+  <div class="flex justify-between"><span class="text-surface-500">Project</span><span><%= @timesheet.project&.name || "—" %></span></div>
+  <div class="flex justify-between"><span class="text-surface-500">Task</span><span><%= @timesheet.task&.title || "—" %></span></div>
+  <div class="flex justify-between"><span class="text-surface-500">Hours</span><span class="font-semibold"><%= @timesheet.hours %>h</span></div>
+  <div><div class="text-surface-500 mb-1">Notes</div><div class="text-surface-700"><%= @timesheet.description.presence || "—" %></div></div>
+</div>

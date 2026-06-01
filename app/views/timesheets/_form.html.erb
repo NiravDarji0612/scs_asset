@@ -1,0 +1,16 @@
+<%= form_with model: timesheet, class: "card card-body space-y-4 max-w-xl" do |f| %>
+  <% if timesheet.errors.any? %>
+    <div class="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700"><%= timesheet.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <div class="grid grid-cols-2 gap-3">
+    <div class="form-row"><%= f.label :work_date, class: "label" %><%= f.date_field :work_date, value: timesheet.work_date || Date.current, class: "input", required: true %></div>
+    <div class="form-row"><%= f.label :hours, class: "label" %><%= f.number_field :hours, step: 0.25, class: "input", required: true %></div>
+  </div>
+  <div class="form-row"><%= f.label :project_id, "Project", class: "label" %><%= f.collection_select :project_id, Project.for_user(current_user).order(:name), :id, :name, { include_blank: "—" }, class: "select" %></div>
+  <div class="form-row"><%= f.label :task_id, "Task (optional)", class: "label" %><%= f.collection_select :task_id, Task.order(:title), :id, :title, { include_blank: "—" }, class: "select" %></div>
+  <div class="form-row"><%= f.label :description, class: "label" %><%= f.text_area :description, rows: 3, class: "textarea" %></div>
+  <div class="flex items-center justify-end gap-2 pt-2 border-t border-surface-200">
+    <%= link_to "Cancel", timesheets_path, class: "btn-ghost" %>
+    <%= f.submit "Save entry", class: "btn-primary" %>
+  </div>
+<% end %>

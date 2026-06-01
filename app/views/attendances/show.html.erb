@@ -1,0 +1,14 @@
+<% content_for :title, "Attendance · #{@attendance.work_date.strftime('%b %-d')}" %>
+<%= render "shared/page_header", title: @attendance.work_date.strftime("%A, %B %-d"), subtitle: @attendance.user.full_name %>
+<div class="card card-body max-w-xl">
+  <dl class="space-y-3 text-sm">
+    <div class="flex justify-between"><dt class="text-surface-500">Status</dt><dd><span class="badge-gray"><%= @attendance.status.humanize %></span></dd></div>
+    <div class="flex justify-between"><dt class="text-surface-500">Check-in</dt><dd><%= @attendance.checked_in_at&.strftime("%H:%M") || "—" %></dd></div>
+    <div class="flex justify-between"><dt class="text-surface-500">Check-out</dt><dd><%= @attendance.checked_out_at&.strftime("%H:%M") || "—" %></dd></div>
+    <div class="flex justify-between"><dt class="text-surface-500">Hours</dt><dd><%= @attendance.duration_hours %>h</dd></div>
+    <div><dt class="text-surface-500 mb-1">Notes</dt><dd class="text-surface-700"><%= @attendance.notes.presence || "—" %></dd></div>
+  </dl>
+  <% if policy(@attendance).update? %>
+    <div class="mt-4"><%= link_to "Edit / override", edit_attendance_path(@attendance), class: "btn-secondary btn-sm" %></div>
+  <% end %>
+</div>

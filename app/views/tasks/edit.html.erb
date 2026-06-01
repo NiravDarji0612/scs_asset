@@ -1,0 +1,3 @@
+<% content_for :title, "Edit task" %>
+<%= render "shared/page_header", title: "Edit task", subtitle: @task.title %>
+<%= render "form", task: @task, form_url: task_path(@task) %>

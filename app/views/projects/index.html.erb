@@ -1,0 +1,65 @@
+<% content_for :title, "Projects" %>
+
+<%= render "shared/page_header",
+    title: "Projects",
+    subtitle: "#{@pagy.count} #{'project'.pluralize(@pagy.count)} in your workspace",
+    actions: capture {
+      concat link_to("New project", new_project_path, class: "btn-primary")
+    } %>
+
+<%= search_form_for @q, url: projects_path, class: "card card-body !p-3 mb-4 flex flex-wrap items-center gap-2" do |f| %>
+  <%= f.search_field :name_cont, placeholder: "Search projects…",
+        class: "input !w-72" %>
+  <%= f.select :status_eq, Project.statuses.keys.map { |s| [s.humanize, s] }, { include_blank: "All statuses" }, class: "select !w-44" %>
+  <%= f.submit "Filter", class: "btn-secondary btn-sm" %>
+  <% if params.dig(:q, :name_cont).present? || params.dig(:q, :status_eq).present? %>
+    <%= link_to "Clear", projects_path, class: "btn-ghost btn-sm" %>
+  <% end %>
+<% end %>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+  <% @projects.each do |project| %>
+    <%= link_to project_path(project), class: "card card-hover card-body block group" do %>
+      <div class="flex items-start justify-between mb-3">
+        <div class="min-w-0">
+          <div class="text-xs text-surface-500 font-mono uppercase tracking-wider"><%= project.code.presence || "—" %></div>
+          <h3 class="text-base font-semibold text-surface-900 truncate group-hover:text-brand-700"><%= project.name %></h3>
+        </div>
+        <span class="badge-gray"><%= project.status.humanize %></span>
+      </div>
+      <p class="text-sm text-surface-600 line-clamp-2 min-h-[2.5rem]"><%= project.description.presence || "No description yet." %></p>
+
+      <% pct = project.completion_pct %>
+      <div class="mt-4">
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="text-surface-500"><%= project.tasks.where(status: :done).count %> / <%= project.tasks.count %> tasks</span>
+          <span class="text-surface-700 font-medium"><%= pct %>%</span>
+        </div>
+        <div class="h-1.5 bg-surface-200 rounded-full overflow-hidden">
+          <div class="h-full bg-brand-500 rounded-full transition-all" style="width: <%= pct %>%"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-4 pt-4 border-t border-surface-200/70">
+        <div class="avatar-stack">
+          <% project.members.limit(5).each do |m| %>
+            <div class="avatar-sm <%= avatar_color(m.full_name) %>" title="<%= m.full_name %>"><%= m.initials %></div>
+          <% end %>
+          <% extra = project.members.count - 5 %>
+          <% if extra > 0 %><div class="avatar-sm bg-surface-200 text-surface-700">+<%= extra %></div><% end %>
+        </div>
+        <% if project.end_date %>
+          <span class="text-xs text-surface-500">Due <%= project.end_date.strftime("%b %-d") %></span>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <% if @projects.empty? %>
+    <div class="col-span-full card card-body text-center py-16">
+      <div class="text-surface-500 mb-3">No projects found.</div>
+      <%= link_to "Create your first project", new_project_path, class: "btn-primary inline-flex" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="mt-6"><%= pagy_tailwind_nav(@pagy) %></div>

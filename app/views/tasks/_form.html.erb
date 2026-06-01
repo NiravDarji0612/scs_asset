@@ -1,0 +1,39 @@
+<%= form_with model: task, url: form_url, class: "card card-body space-y-4 max-w-2xl" do |f| %>
+  <% if task.errors.any? %>
+    <div class="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+      <%= task.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="form-row">
+    <%= f.label :title, class: "label" %>
+    <%= f.text_field :title, class: "input", autofocus: true, required: true %>
+  </div>
+  <div class="form-row">
+    <%= f.label :description, class: "label" %>
+    <%= f.text_area :description, rows: 5, class: "textarea", placeholder: "What needs to be done?" %>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <div class="form-row"><%= f.label :status, class: "label" %><%= f.select :status, Task.statuses.keys.map { |s| [s.humanize, s] }, {}, class: "select" %></div>
+    <div class="form-row"><%= f.label :priority, class: "label" %><%= f.select :priority, Task.priorities.keys.map { |p| [p.humanize, p] }, {}, class: "select" %></div>
+    <div class="form-row"><%= f.label :assignee_id, "Assignee", class: "label" %><%= f.collection_select :assignee_id, User.active.order(:first_name), :id, :full_name, { include_blank: "Unassigned" }, class: "select" %></div>
+    <div class="form-row"><%= f.label :due_date, class: "label" %><%= f.date_field :due_date, class: "input" %></div>
+    <div class="form-row"><%= f.label :estimated_hours, class: "label" %><%= f.number_field :estimated_hours, step: 0.25, class: "input" %></div>
+    <div class="form-row">
+      <label class="label">Labels</label>
+      <%= text_field_tag "task[labels][]", task.labels.to_a.join(", "), class: "input", placeholder: "frontend, bug" %>
+      <p class="form-hint">Comma-separated</p>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <%= f.label :attachments, class: "label" %>
+    <%= f.file_field :attachments, multiple: true, class: "block w-full text-sm text-surface-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100" %>
+  </div>
+
+  <div class="flex items-center justify-end gap-2 pt-2 border-t border-surface-200">
+    <%= link_to "Cancel", task.persisted? ? task_path(task) : project_path(task.project), class: "btn-ghost" %>
+    <%= f.submit task.persisted? ? "Save changes" : "Create task", class: "btn-primary" %>
+  </div>
+<% end %>

@@ -1,0 +1,13 @@
+<% content_for :title, "Tasks" %>
+<%= render "shared/page_header", title: "Tasks · #{@project.name}" do %>
+  <%= link_to "New task", new_project_task_path(@project), class: "px-3 py-2 bg-emerald-600 text-white rounded-md text-sm" %>
+<% end %>
+<div class="bg-white border rounded-xl divide-y">
+  <% @tasks.each do |t| %>
+    <div class="p-4 flex justify-between items-center">
+      <div><%= link_to t.title, task_path(t), class: "font-medium hover:text-emerald-700" %><div class="text-xs text-gray-500"><%= t.assignee&.full_name %> · <%= t.due_date %></div></div>
+      <span class="text-xs px-2 py-0.5 rounded <%= task_status_color(t.status) %>"><%= t.status.humanize %></span>
+    </div>
+  <% end %>
+</div>
+<div class="mt-4"><%= pagy_tailwind_nav(@pagy) %></div>

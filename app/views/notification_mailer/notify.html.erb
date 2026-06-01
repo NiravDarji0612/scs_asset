@@ -1,0 +1,3 @@
+<h3><%= @notification.title %></h3>
+<p><%= @notification.body %></p>
+<% if @notification.url.present? %><p><a href="<%= @notification.url %>">Open</a></p><% end %>

@@ -1,0 +1,35 @@
+<%= render "shared/page_header", title: "Search results", subtitle: "for \"#{params[:q]}\"" %>
+
+<% if @projects.any? %>
+  <h2 class="section-title mb-2">Projects</h2>
+  <div class="card mb-6"><ul class="divide-y divide-surface-200/70">
+    <% @projects.each do |p| %>
+      <li class="px-5 py-3"><%= link_to p.name, project_path(p), class: "text-sm font-medium text-surface-900 hover:text-brand-700" %><div class="text-xs text-surface-500"><%= p.description&.truncate(120) %></div></li>
+    <% end %>
+  </ul></div>
+<% end %>
+
+<% if @tasks.any? %>
+  <h2 class="section-title mb-2">Tasks</h2>
+  <div class="card mb-6"><ul class="divide-y divide-surface-200/70">
+    <% @tasks.each do |t| %>
+      <li class="px-5 py-3"><%= link_to t.title, task_path(t), class: "text-sm font-medium text-surface-900 hover:text-brand-700" %><div class="text-xs text-surface-500"><%= t.project.name %></div></li>
+    <% end %>
+  </ul></div>
+<% end %>
+
+<% if @employees.any? %>
+  <h2 class="section-title mb-2">Employees</h2>
+  <div class="card mb-6"><ul class="divide-y divide-surface-200/70">
+    <% @employees.each do |u| %>
+      <li class="px-5 py-3 flex items-center gap-3">
+        <div class="avatar-sm <%= avatar_color(u.full_name) %>"><%= u.initials %></div>
+        <%= link_to u.full_name, employee_path(u), class: "text-sm font-medium text-surface-900 hover:text-brand-700" %>
+      </li>
+    <% end %>
+  </ul></div>
+<% end %>
+
+<% if @projects.empty? && @tasks.empty? && @employees.empty? %>
+  <div class="card card-body text-center py-12 text-surface-500">No results found.</div>
+<% end %>

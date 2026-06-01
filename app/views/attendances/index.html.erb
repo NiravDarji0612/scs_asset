@@ -1,0 +1,59 @@
+<% content_for :title, "Attendance" %>
+
+<%= render "shared/page_header",
+    title: "Attendance",
+    subtitle: "Daily check-ins and work logs",
+    actions: capture {
+      if current_user.manager_or_admin?
+        concat link_to("Report", report_attendances_path, class: "btn-secondary")
+      end
+      today = current_user.attendances.find_or_initialize_by(work_date: Date.current)
+      if today.checked_in_at.blank?
+        concat button_to("Check in", check_in_attendances_path, class: "btn-success")
+      elsif today.checked_out_at.blank?
+        concat button_to("Check out", check_out_attendances_path, class: "btn-danger")
+      end
+    } %>
+
+<%= search_form_for @q, url: attendances_path, class: "card card-body !p-3 mb-4 flex flex-wrap items-center gap-2" do |f| %>
+  <div><label class="label">From</label><%= f.date_field :work_date_gteq, class: "input !w-44" %></div>
+  <div><label class="label">To</label><%= f.date_field :work_date_lteq, class: "input !w-44" %></div>
+  <div><label class="label">Status</label><%= f.select :status_eq, Attendance.statuses.keys.map { |s| [s.humanize, Attendance.statuses[s]] }, { include_blank: "All" }, class: "select !w-44" %></div>
+  <%= f.submit "Filter", class: "btn-secondary btn-sm self-end" %>
+<% end %>
+
+<div class="card">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th><th>Employee</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @attendances.each do |a| %>
+          <tr>
+            <td class="text-sm text-surface-900 font-medium"><%= a.work_date.strftime("%a, %b %-d") %></td>
+            <td>
+              <div class="flex items-center gap-2">
+                <div class="avatar-sm <%= avatar_color(a.user.full_name) %>"><%= a.user.initials %></div>
+                <span class="text-sm"><%= a.user.full_name %></span>
+              </div>
+            </td>
+            <td class="text-sm text-surface-700"><%= a.checked_in_at&.strftime("%H:%M") || "—" %></td>
+            <td class="text-sm text-surface-700"><%= a.checked_out_at&.strftime("%H:%M") || "—" %></td>
+            <td class="text-sm"><%= a.work_minutes.to_i.positive? ? "#{a.duration_hours}h" : "—" %></td>
+            <td>
+              <% klass = { "present" => "badge-green", "late" => "badge-amber", "half_day" => "badge-amber", "absent" => "badge-red", "on_leave" => "badge-violet" }[a.status] || "badge-gray" %>
+              <span class="<%= klass %>"><%= a.status.humanize %></span>
+            </td>
+          </tr>
+        <% end %>
+        <% if @attendances.empty? %>
+          <tr><td colspan="6" class="text-center py-10 text-surface-500">No attendance records.</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="mt-6"><%= pagy_tailwind_nav(@pagy) %></div>

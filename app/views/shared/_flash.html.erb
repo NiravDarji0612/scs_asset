@@ -1,0 +1,11 @@
+<% flash.each do |type, message| %>
+  <div data-controller="flash"
+       class="mb-4 rounded-xl border px-4 py-3 text-sm flex items-start gap-3 animate-slide-in-up
+              <%= type.to_s == 'notice' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+                 type.to_s == 'alert'  ? 'bg-red-50 border-red-200 text-red-800' :
+                                          'bg-sky-50 border-sky-200 text-sky-800' %>">
+    <%= render "shared/icon", name: type.to_s == 'alert' ? 'alert' : 'check', classes: 'h-4 w-4 mt-0.5' %>
+    <div class="flex-1"><%= message %></div>
+    <button data-action="click->flash#dismiss" class="text-surface-500 hover:text-surface-900">×</button>
+  </div>
+<% end %>

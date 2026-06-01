@@ -1,0 +1,9 @@
+<%= form_with model: holiday, class: "card card-body space-y-4 max-w-md" do |f| %>
+  <div class="form-row"><%= f.label :name, class: "label" %><%= f.text_field :name, class: "input", required: true %></div>
+  <div class="form-row"><%= f.label :date, class: "label" %><%= f.date_field :date, class: "input", required: true %></div>
+  <label class="inline-flex items-center gap-2 text-sm"><%= f.check_box :recurring, class: "rounded text-brand-600" %> Recurring (yearly)</label>
+  <div class="flex justify-end gap-2 pt-2 border-t border-surface-200">
+    <%= link_to "Cancel", holidays_path, class: "btn-ghost" %>
+    <%= f.submit "Save", class: "btn-primary" %>
+  </div>
+<% end %>

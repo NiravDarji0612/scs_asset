@@ -1,0 +1,27 @@
+<%#
+  Inline approve / reject control group.
+  Usage: render "shared/approve_reject", approve_url: ..., reject_url: ..., size: :sm
+%>
+<%
+  size  ||= :md
+  px      = size == :sm ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm"
+  confirm_reject = local_assigns[:confirm_reject] || "Reject this request?"
+%>
+<div class="inline-flex items-center gap-1.5" role="group" aria-label="Review actions">
+  <%= button_to approve_url,
+        class: "inline-flex items-center gap-1 #{px} rounded-md font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 hover:text-emerald-800 border border-emerald-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1",
+        form: { class: "inline-block" },
+        aria: { label: "Approve" } do %>
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+    <span>Approve</span>
+  <% end %>
+
+  <%= button_to reject_url,
+        data: { turbo_confirm: confirm_reject },
+        class: "inline-flex items-center gap-1 #{px} rounded-md font-medium text-red-700 bg-red-50 hover:bg-red-100 hover:text-red-800 border border-red-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1",
+        form: { class: "inline-block" },
+        aria: { label: "Reject" } do %>
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+    <span>Reject</span>
+  <% end %>
+</div>

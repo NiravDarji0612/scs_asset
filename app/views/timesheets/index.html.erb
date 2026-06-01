@@ -1,0 +1,35 @@
+<% content_for :title, "Timesheets" %>
+<%= render "shared/page_header",
+    title: "Timesheets",
+    subtitle: "Daily work logs",
+    actions: capture { concat link_to("Log entry", new_timesheet_path, class: "btn-primary") } %>
+
+<div class="card">
+  <table class="data-table">
+    <thead><tr><th>Date</th><th>Employee</th><th>Project</th><th>Task</th><th>Hours</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <% @timesheets.each do |t| %>
+        <tr>
+          <td class="text-sm font-medium"><%= t.work_date.strftime("%b %-d") %></td>
+          <td class="text-sm"><%= t.user.full_name %></td>
+          <td class="text-sm"><%= t.project&.name || "—" %></td>
+          <td class="text-sm truncate max-w-xs"><%= t.task&.title || "—" %></td>
+          <td class="text-sm font-medium"><%= t.hours %>h</td>
+          <td>
+            <% klass = { "draft"=>"badge-gray", "submitted"=>"badge-blue", "approved"=>"badge-green", "rejected"=>"badge-red" }[t.status] %>
+            <span class="<%= klass %>"><%= t.status.humanize %></span>
+          </td>
+          <td class="text-right">
+            <% if policy(t).approve? && t.status_submitted? %>
+              <%= render "shared/approve_reject", approve_url: approve_timesheet_path(t), reject_url: reject_timesheet_path(t), size: :sm, confirm_reject: "Reject this timesheet entry?" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @timesheets.empty? %>
+        <tr><td colspan="7" class="text-center py-10 text-surface-500">No timesheet entries.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<div class="mt-6"><%= pagy_tailwind_nav(@pagy) %></div>

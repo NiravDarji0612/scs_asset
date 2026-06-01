@@ -1,0 +1,5 @@
+<%= render "shared/page_header", title: @leave_type.name %>
+<div class="bg-white border rounded-xl p-5 text-sm">
+  <p><strong>Default balance:</strong> <%= @leave_type.default_balance_days %> days</p>
+  <p><strong>Paid:</strong> <%= @leave_type.paid? %></p>
+</div>

@@ -1,0 +1,17 @@
+<%= render "shared/page_header", title: "Audit log", subtitle: "All system changes" %>
+<div class="card">
+  <table class="data-table">
+    <thead><tr><th>When</th><th>User</th><th>Resource</th><th>Event</th></tr></thead>
+    <tbody>
+      <% @versions.each do |v| %>
+        <tr>
+          <td class="text-sm text-surface-600"><%= v.created_at.strftime("%b %-d, %H:%M") %></td>
+          <td class="text-sm"><%= v.whodunnit.present? ? User.find_by(id: v.whodunnit)&.full_name : "system" %></td>
+          <td class="text-sm"><%= v.item_type %> #<%= v.item_id %></td>
+          <td><span class="badge-gray"><%= v.event %></span></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<div class="mt-6"><%= pagy_tailwind_nav(@pagy) %></div>

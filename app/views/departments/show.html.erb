@@ -1,0 +1,15 @@
+<%= render "shared/page_header", title: @department.name, subtitle: @department.description %>
+<div class="card">
+  <div class="card-header"><h3 class="section-title">Members</h3><span class="badge-gray"><%= @department.users.count %></span></div>
+  <ul class="divide-y divide-surface-200/70">
+    <% @department.users.each do |u| %>
+      <li class="px-5 py-3 flex items-center gap-3">
+        <div class="avatar-md <%= avatar_color(u.full_name) %>"><%= u.initials %></div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-medium text-surface-900"><%= u.full_name %></div>
+          <div class="text-xs text-surface-500"><%= u.job_title || u.role.titleize %></div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</div>

@@ -1,0 +1,19 @@
+<%= render "shared/page_header", title: "Leave types",
+    actions: capture { concat link_to("New type", new_leave_type_path, class: "btn-primary") } %>
+<div class="card">
+  <table class="data-table">
+    <thead><tr><th>Name</th><th>Default days</th><th>Paid</th><th></th></tr></thead>
+    <tbody>
+      <% @leave_types.each do |lt| %>
+        <tr>
+          <td class="text-sm font-medium"><%= lt.name %></td>
+          <td class="text-sm"><%= lt.default_balance_days %></td>
+          <td><% if lt.paid? %><span class="badge-green">Paid</span><% else %><span class="badge-gray">Unpaid</span><% end %></td>
+          <td class="text-right">
+            <%= link_to "Edit", edit_leave_type_path(lt), class: "btn-ghost btn-sm" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

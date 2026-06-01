@@ -1,0 +1,17 @@
+<%= render "shared/page_header", title: "#{@project.name} · Burndown", subtitle: "Effort tracking",
+    actions: capture { concat link_to("Back to board", board_project_path(@project), class: "btn-secondary") } %>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+  <div class="card card-body"><div class="text-xs uppercase text-surface-500">Estimated</div><div class="text-2xl font-semibold mt-1"><%= @estimated.to_f.round(1) %>h</div></div>
+  <div class="card card-body"><div class="text-xs uppercase text-surface-500">Actual</div><div class="text-2xl font-semibold mt-1"><%= @actual.to_f.round(1) %>h</div></div>
+  <div class="card card-body"><div class="text-xs uppercase text-surface-500">Progress</div><div class="text-2xl font-semibold mt-1"><%= @progress %>%</div>
+    <div class="h-1.5 bg-surface-200 rounded-full overflow-hidden mt-3"><div class="h-full bg-brand-500 rounded-full" style="width: <%= @progress %>%"></div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="section-title">Hours logged per day</h3></div>
+  <div class="card-body">
+    <%= render "shared/sparkline", values: @daily_actual.values, height: 220 %>
+  </div>
+</div>

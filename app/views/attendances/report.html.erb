@@ -1,0 +1,30 @@
+<% content_for :title, "Attendance report" %>
+<%= render "shared/page_header", title: "Attendance report", subtitle: "#{@from.strftime('%b %-d')} – #{@to.strftime('%b %-d, %Y')}" %>
+
+<%= form_with url: report_attendances_path, method: :get, class: "card card-body !p-3 mb-4 flex items-end gap-2" do %>
+  <div><label class="label">From</label><%= date_field_tag "from", @from, class: "input !w-44" %></div>
+  <div><label class="label">To</label><%= date_field_tag "to", @to, class: "input !w-44" %></div>
+  <%= submit_tag "Apply", class: "btn-secondary btn-sm" %>
+<% end %>
+
+<div class="card">
+  <table class="data-table">
+    <thead><tr><th>Employee</th><th>Days present</th><th>Late</th><th>On leave</th><th>Hours</th></tr></thead>
+    <tbody>
+      <% @records.group_by(&:user).each do |user, records| %>
+        <tr>
+          <td>
+            <div class="flex items-center gap-2">
+              <div class="avatar-sm <%= avatar_color(user.full_name) %>"><%= user.initials %></div>
+              <span class="text-sm font-medium"><%= user.full_name %></span>
+            </div>
+          </td>
+          <td><%= records.count { |r| r.status_present? } %></td>
+          <td><%= records.count { |r| r.status_late? } %></td>
+          <td><%= records.count { |r| r.status_on_leave? } %></td>
+          <td><%= (records.sum(&:work_minutes).to_i / 60.0).round(1) %>h</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

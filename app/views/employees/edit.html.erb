@@ -1,0 +1,3 @@
+<% content_for :title, "Edit profile" %>
+<%= render "shared/page_header", title: "Edit profile", subtitle: @employee.full_name %>
+<%= render "form", employee: @employee, form_url: employee_path(@employee) %>

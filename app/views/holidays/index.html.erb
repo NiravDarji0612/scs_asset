@@ -1,0 +1,33 @@
+<% content_for :title, "Holidays" %>
+<%= render "shared/page_header",
+    title: "Holidays",
+    subtitle: "Company holidays calendar",
+    actions: capture { if current_user.manager_or_admin?; concat link_to("Add holiday", new_holiday_path, class: "btn-primary"); end } %>
+
+<div class="card">
+  <ul class="divide-y divide-surface-200/70">
+    <% @holidays.each do |h| %>
+      <li class="px-5 py-4 flex items-center justify-between hover:bg-surface-50">
+        <div class="flex items-center gap-4">
+          <div class="h-12 w-12 rounded-xl bg-brand-50 text-brand-700 flex flex-col items-center justify-center">
+            <div class="text-[10px] font-medium uppercase"><%= h.date.strftime("%b") %></div>
+            <div class="text-base font-bold leading-none"><%= h.date.strftime("%-d") %></div>
+          </div>
+          <div>
+            <div class="text-sm font-medium text-surface-900"><%= h.name %></div>
+            <div class="text-xs text-surface-500"><%= h.date.strftime("%A, %Y") %><% if h.recurring? %> · Recurring<% end %></div>
+          </div>
+        </div>
+        <% if current_user.manager_or_admin? %>
+          <div class="flex gap-2">
+            <%= link_to "Edit", edit_holiday_path(h), class: "btn-ghost btn-sm" %>
+            <%= button_to "Remove", holiday_path(h), method: :delete, data: { turbo_confirm: "Remove this holiday?" }, class: "btn-danger btn-sm" %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+    <% if @holidays.empty? %>
+      <li class="px-5 py-10 text-center text-surface-500">No holidays yet.</li>
+    <% end %>
+  </ul>
+</div>

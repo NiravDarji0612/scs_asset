@@ -1,0 +1,15 @@
+<% content_for :title, "Leave request" %>
+<%= render "shared/page_header", title: "#{@leave_request.leave_type.name} request",
+    subtitle: "#{@leave_request.start_date.strftime('%b %-d')} – #{@leave_request.end_date.strftime('%b %-d')}",
+    actions: capture { concat content_tag(:span, @leave_request.status.humanize, class: leave_status_color(@leave_request.status)) } %>
+
+<div class="card card-body max-w-xl space-y-3 text-sm">
+  <div class="flex justify-between"><span class="text-surface-500">Employee</span><span class="text-surface-900"><%= @leave_request.user.full_name %></span></div>
+  <div class="flex justify-between"><span class="text-surface-500">Days</span><span><%= @leave_request.days %></span></div>
+  <div><div class="text-surface-500 mb-1">Reason</div><div class="text-surface-700"><%= @leave_request.reason.presence || "—" %></div></div>
+  <% if policy(@leave_request).approve? && @leave_request.status_pending? %>
+    <div class="pt-3 border-t border-surface-200">
+      <%= render "shared/approve_reject", approve_url: approve_leave_request_path(@leave_request), reject_url: reject_leave_request_path(@leave_request), size: :md %>
+    </div>
+  <% end %>
+</div>

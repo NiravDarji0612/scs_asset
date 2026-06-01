@@ -1,0 +1,163 @@
+<% content_for :title, @task.title %>
+
+<div class="flex items-start justify-between gap-4 mb-2">
+  <div class="min-w-0">
+    <div class="text-xs text-surface-500 mb-1">
+      <%= link_to @task.project.name, project_path(@task.project), class: "hover:text-brand-700" %>
+      <span class="text-surface-400 mx-1">/</span>
+      <span class="font-mono">#<%= @task.id %></span>
+    </div>
+    <h1 class="text-2xl font-semibold text-surface-900 tracking-tight"><%= @task.title %></h1>
+  </div>
+  <div class="flex items-center gap-2">
+    <% if policy(@task).update? %>
+      <%= link_to "Edit", edit_task_path(@task), class: "btn-secondary btn-sm" %>
+    <% end %>
+    <% if policy(@task).destroy? %>
+      <%= button_to "Delete", task_path(@task), method: :delete, data: { turbo_confirm: "Delete task?" }, class: "btn-danger btn-sm" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+  <div class="lg:col-span-2 space-y-4">
+    <!-- Description -->
+    <div class="card card-body">
+      <h3 class="section-title mb-3">Description</h3>
+      <div class="prose prose-sm max-w-none text-surface-700">
+        <%= simple_format(@task.description.presence || "_No description._") %>
+      </div>
+    </div>
+
+    <!-- Tabs: comments / activity / time logs -->
+    <div class="card" data-controller="tabs">
+      <div class="card-header !py-0">
+        <nav class="flex gap-1">
+          <button data-tabs-target="tab" data-action="click->tabs#select"
+                  class="px-3 py-3 text-sm border-b-2 border-brand-600 text-brand-700">Comments</button>
+          <button data-tabs-target="tab" data-action="click->tabs#select"
+                  class="px-3 py-3 text-sm border-b-2 border-transparent text-surface-500">Time logs</button>
+          <button data-tabs-target="tab" data-action="click->tabs#select"
+                  class="px-3 py-3 text-sm border-b-2 border-transparent text-surface-500">Activity</button>
+        </nav>
+      </div>
+
+      <!-- Comments panel -->
+      <div data-tabs-target="panel" class="p-5 space-y-4">
+        <% @comments.each do |c| %>
+          <div class="flex gap-3">
+            <div class="avatar-md <%= avatar_color(c.user.full_name) %> shrink-0"><%= c.user.initials %></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline gap-2">
+                <span class="text-sm font-semibold text-surface-900"><%= c.user.full_name %></span>
+                <span class="text-xs text-surface-400"><%= time_ago_in_words(c.created_at) %> ago</span>
+              </div>
+              <div class="text-sm text-surface-700 mt-1 whitespace-pre-wrap"><%= c.body %></div>
+            </div>
+          </div>
+        <% end %>
+        <% if @comments.empty? %>
+          <p class="text-sm text-surface-500 text-center py-6">No comments yet. Start the discussion.</p>
+        <% end %>
+
+        <%= form_with model: [@task, TaskComment.new], url: task_comments_path(@task), class: "border-t border-surface-200 pt-4 flex gap-3" do |f| %>
+          <div class="avatar-md <%= avatar_color(current_user.full_name) %> shrink-0"><%= current_user.initials %></div>
+          <div class="flex-1 space-y-2">
+            <%= f.text_area :body, rows: 3, placeholder: "Add a comment… use @name to mention", class: "textarea" %>
+            <div class="flex justify-end">
+              <%= f.submit "Comment", class: "btn-primary btn-sm" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Time logs panel -->
+      <div data-tabs-target="panel" class="hidden p-5">
+        <%= form_with model: @work_session, url: task_work_sessions_path(@task), class: "flex flex-wrap items-end gap-2 mb-4" do |f| %>
+          <div class="form-row"><label class="label">Started</label><%= f.datetime_local_field :started_at, value: Time.current.strftime('%Y-%m-%dT%H:%M'), class: "input !w-56" %></div>
+          <div class="form-row"><label class="label">Ended</label><%= f.datetime_local_field :ended_at, value: Time.current.strftime('%Y-%m-%dT%H:%M'), class: "input !w-56" %></div>
+          <%= f.submit "Log time", class: "btn-primary btn-sm" %>
+        <% end %>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>User</th><th>Duration</th></tr></thead>
+          <tbody>
+            <% @task.work_sessions.includes(:user).order(started_at: :desc).limit(20).each do |ws| %>
+              <tr>
+                <td class="text-sm"><%= ws.started_at&.strftime("%b %-d, %H:%M") %></td>
+                <td class="text-sm"><%= ws.user.full_name %></td>
+                <td class="text-sm font-medium"><%= (ws.duration_minutes.to_i / 60.0).round(2) %>h</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Activity panel -->
+      <div data-tabs-target="panel" class="hidden p-5">
+        <ul class="space-y-3 text-sm text-surface-600">
+          <% @task.versions.reorder(created_at: :desc).limit(20).each do |v| %>
+            <li class="flex gap-3">
+              <div class="h-2 w-2 mt-2 rounded-full bg-brand-400"></div>
+              <div>
+                <span class="font-medium text-surface-900"><%= v.event.humanize %></span>
+                · <span class="text-surface-500"><%= time_ago_in_words(v.created_at) %> ago</span>
+                <% if v.whodunnit.present? %><span class="text-surface-500">by user #<%= v.whodunnit %></span><% end %>
+              </div>
+            </li>
+          <% end %>
+          <% if @task.versions.empty? %>
+            <li class="text-surface-500 text-center py-6">No activity yet.</li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar metadata -->
+  <aside class="space-y-4">
+    <div class="card card-body">
+      <h3 class="section-title mb-4">Details</h3>
+      <dl class="space-y-4 text-sm">
+        <div>
+          <dt class="text-xs text-surface-500 uppercase tracking-wide mb-1">Status</dt>
+          <dd><span class="<%= task_status_color(@task.status) %>"><%= @task.status.humanize %></span></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-surface-500 uppercase tracking-wide mb-1">Priority</dt>
+          <dd class="inline-flex items-center gap-1.5"><span class="badge-dot <%= priority_dot(@task.priority) %>"></span><span class="text-surface-700"><%= @task.priority.humanize %></span></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-surface-500 uppercase tracking-wide mb-1">Assignee</dt>
+          <dd>
+            <% if @task.assignee %>
+              <div class="flex items-center gap-2">
+                <div class="avatar-sm <%= avatar_color(@task.assignee.full_name) %>"><%= @task.assignee.initials %></div>
+                <span class="text-sm text-surface-700"><%= @task.assignee.full_name %></span>
+              </div>
+            <% else %><span class="text-sm text-surface-400">Unassigned</span><% end %>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs text-surface-500 uppercase tracking-wide mb-1">Reporter</dt>
+          <dd class="text-sm text-surface-700"><%= @task.reporter&.full_name || "—" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-surface-500 uppercase tracking-wide mb-1">Due date</dt>
+          <dd class="text-sm text-surface-700 <%= 'text-red-600 font-medium' if @task.overdue? %>"><%= @task.due_date&.strftime("%b %-d, %Y") || "—" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-surface-500 uppercase tracking-wide mb-1">Effort</dt>
+          <dd class="text-sm text-surface-700"><%= @task.actual_hours.to_f.round(1) %>h <span class="text-surface-400">/ <%= @task.estimated_hours.to_f.round(1) %>h estimated</span></dd>
+        </div>
+        <% if @task.labels.present? %>
+          <div>
+            <dt class="text-xs text-surface-500 uppercase tracking-wide mb-1">Labels</dt>
+            <dd class="flex flex-wrap gap-1">
+              <% @task.labels.each do |l| %><span class="badge-gray"><%= l %></span><% end %>
+            </dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
+  </aside>
+</div>

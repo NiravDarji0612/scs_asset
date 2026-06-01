@@ -1,0 +1,16 @@
+<%= render "shared/page_header", title: "Leave balances" %>
+<div class="card">
+  <table class="data-table">
+    <thead><tr><th>Employee</th><th>Leave type</th><th>Year</th><th>Balance</th></tr></thead>
+    <tbody>
+      <% @leave_balances.each do |b| %>
+        <tr>
+          <td class="text-sm"><%= b.user.full_name %></td>
+          <td class="text-sm font-medium"><%= b.leave_type.name %></td>
+          <td class="text-sm"><%= b.year %></td>
+          <td class="text-sm font-medium"><%= b.balance_days %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

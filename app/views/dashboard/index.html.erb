@@ -1,0 +1,141 @@
+<% content_for :title, "Dashboard" %>
+
+<%= render "shared/page_header",
+    title: "Hi #{current_user.first_name} 👋",
+    subtitle: Date.current.strftime("%A, %B %-d · %Y"),
+    actions: capture {
+      if @today_attendance.checked_in_at.blank?
+        button_to "Check in", check_in_attendances_path, class: "btn-primary"
+      elsif @today_attendance.checked_out_at.blank?
+        button_to "Check out", check_out_attendances_path, class: "btn-danger"
+      else
+        content_tag(:span, "Done for today ✓", class: "badge-green")
+      end
+    } %>
+
+<!-- KPI strip -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+  <% kpis = [
+    { label: "Open tasks",       value: @my_open_tasks.size, hint: "assigned to me",  icon: "check",    color: "brand" },
+    { label: "Active projects",  value: @my_projects.size,   hint: "in progress",     icon: "folder",   color: "violet" },
+    { label: "Hours this week",  value: (@attendance_chart.values.last(7).sum).round(1), hint: "logged time", icon: "clock", color: "amber" },
+    { label: "Leave balance",    value: current_user.leave_balances.sum(:balance_days).to_i, hint: "days remaining", icon: "umbrella", color: "green" },
+  ] %>
+  <% kpis.each do |k| %>
+    <div class="card card-body card-hover">
+      <div class="flex items-center justify-between">
+        <div class="text-xs text-surface-500 font-medium uppercase tracking-wide"><%= k[:label] %></div>
+        <div class="h-7 w-7 rounded-lg bg-<%= k[:color] %>-50 text-<%= k[:color] %>-600 flex items-center justify-center">
+          <%= render "shared/icon", name: k[:icon], classes: "h-4 w-4" %>
+        </div>
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <div class="text-2xl font-semibold text-surface-900"><%= k[:value] %></div>
+        <div class="text-xs text-surface-500"><%= k[:hint] %></div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <!-- Activity chart -->
+  <div class="card lg:col-span-2">
+    <div class="card-header">
+      <div>
+        <h3 class="section-title">Time logged</h3>
+        <p class="text-xs text-surface-500 mt-0.5">Last 30 days of work hours</p>
+      </div>
+      <span class="badge-gray"><%= number_with_precision(@attendance_chart.values.sum, precision: 1) %>h total</span>
+    </div>
+    <div class="card-body">
+      <%= render "shared/sparkline", values: @attendance_chart.values, height: 240 %>
+    </div>
+  </div>
+
+  <!-- My tasks -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="section-title">My tasks</h3>
+      <%= link_to "View all", projects_path, class: "text-xs text-brand-600 hover:text-brand-700" %>
+    </div>
+    <ul class="divide-y divide-surface-200/70">
+      <% @my_open_tasks.each do |task| %>
+        <li class="px-5 py-3 hover:bg-surface-50 transition">
+          <%= link_to task_path(task), class: "flex items-start gap-3" do %>
+            <span class="badge-dot mt-2 bg-<%= task.priority_urgent? ? 'red' : task.priority_high? ? 'amber' : 'brand' %>-500"></span>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium text-surface-900 truncate"><%= task.title %></div>
+              <div class="text-xs text-surface-500 truncate mt-0.5">
+                <%= task.project.name %> · <%= task.due_date ? "due #{task.due_date.strftime('%b %-d')}" : "no due date" %>
+              </div>
+            </div>
+            <span class="<%= task_status_color(task.status) %>"><%= task.status.humanize %></span>
+          <% end %>
+        </li>
+      <% end %>
+      <% if @my_open_tasks.empty? %>
+        <li class="px-5 py-10 text-center text-sm text-surface-500">Inbox zero. Nice work 🎉</li>
+      <% end %>
+    </ul>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
+  <!-- Projects -->
+  <div class="card lg:col-span-2">
+    <div class="card-header">
+      <h3 class="section-title">Active projects</h3>
+      <%= link_to "Browse", projects_path, class: "text-xs text-brand-600 hover:text-brand-700" %>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-5">
+      <% @my_projects.each do |project| %>
+        <%= link_to project_path(project), class: "p-4 rounded-xl border border-surface-200/70 hover:border-brand-300 hover:bg-brand-50/30 transition block" do %>
+          <div class="flex items-center justify-between mb-2">
+            <div class="font-medium text-surface-900 truncate"><%= project.name %></div>
+            <span class="badge-gray"><%= project.status.humanize %></span>
+          </div>
+          <div class="text-xs text-surface-500 line-clamp-2 mb-3"><%= project.description.presence || "No description" %></div>
+          <% pct = project.completion_pct rescue 0 %>
+          <div class="h-1.5 bg-surface-200 rounded-full overflow-hidden">
+            <div class="h-full bg-brand-500 rounded-full" style="width: <%= pct %>%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-xs text-surface-500"><%= pct %>% complete</span>
+            <div class="avatar-stack">
+              <% project.members.limit(4).each do |m| %>
+                <div class="avatar-sm bg-brand-100 text-brand-700" title="<%= m.full_name %>"><%= m.initials %></div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+      <% if @my_projects.empty? %>
+        <p class="text-sm text-surface-500 col-span-full text-center py-8">No active projects yet.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Holidays -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="section-title">Upcoming holidays</h3>
+    </div>
+    <ul class="divide-y divide-surface-200/70">
+      <% @upcoming_holidays.each do |h| %>
+        <li class="px-5 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-sm font-medium text-surface-900"><%= h.name %></div>
+            <div class="text-xs text-surface-500"><%= l h.date, format: :long %></div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-surface-400">in</div>
+            <div class="text-sm font-medium text-brand-600"><%= (h.date - Date.current).to_i %>d</div>
+          </div>
+        </li>
+      <% end %>
+      <% if @upcoming_holidays.empty? %>
+        <li class="px-5 py-10 text-center text-sm text-surface-500">No upcoming holidays.</li>
+      <% end %>
+    </ul>
+  </div>
+</div>
