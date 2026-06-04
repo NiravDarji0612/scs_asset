@@ -13,7 +13,7 @@ gem "turbo-rails"
 gem "stimulus-rails"
 gem "tailwindcss-rails", "~> 3.0"
 gem "jbuilder"
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 
 # Auth / Authorization
 gem "devise", "~> 4.9"
