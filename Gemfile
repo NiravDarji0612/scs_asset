@@ -27,7 +27,7 @@ gem "redis", "~> 5.0"
 gem "paper_trail", "~> 16.0"
 
 # Pagination & search
-gem "pagy", "~> 9.0"
+gem "pagy", "~> 43.4"
 gem "ransack", "~> 4.2"
 
 # File storage (S3 optional)
