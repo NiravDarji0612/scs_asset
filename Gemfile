@@ -24,7 +24,7 @@ gem "sidekiq", "~> 7.3"
 gem "redis", "~> 5.0"
 
 # Auditing
-gem "paper_trail", "~> 16.0"
+gem "paper_trail", "~> 17.0"
 
 # Pagination & search
 gem "pagy", "~> 9.0"
